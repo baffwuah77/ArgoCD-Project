@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: argocd
+
+# Base Kustomization
+bases:
+  - ../../base
+
+# Resources specific to dev environment
+resources:
+  - argocd-secret.yaml
+  - ingress.yaml
+  - projects
+
+# Patches for ConfigMaps and Deployment
+patchesStrategicMerge:
+  - argocd-cm.yaml
+  - argocd-rbac-cm.yaml
+  - argocd-server-resources.yaml   # <-- new file in the same folder
+
+# Common labels applied to all resources
+commonLabels:
+  environment: dev

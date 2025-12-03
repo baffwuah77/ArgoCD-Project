@@ -1,0 +1,42 @@
+
+# base/argocd-values.yaml
+
+server:
+  # Expose ArgoCD server via LoadBalancer (good for dev)
+  service:
+    type: LoadBalancer
+
+  # Enable ingress (optional, if you want host-based access)
+  ingress:
+    enabled: false
+    # hosts:
+    #   - argocd.example.com
+
+  # Optional: default admin password (for testing only)
+  admin:
+    existingSecret: ""
+    password: 'MyStrongPassword123!'
+
+controller:
+  resources:
+    # Resource requests and limits for dev
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+repoServer:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+dex:
+  enabled: false
+
+

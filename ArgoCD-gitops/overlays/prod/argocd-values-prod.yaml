@@ -1,0 +1,11 @@
+global:
+  domain: argocd-staging.example.com
+
+server:
+  service:
+    type: ClusterIP
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    hosts:
+      - argocd-staging.example.com

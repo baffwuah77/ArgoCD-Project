@@ -1,0 +1,66 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: connect-application
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  description: Connect Application Stack (Backend, Frontend, Mobile)
+  
+  sourceRepos:
+    - 'https://gitlab.com/connect2465239/plateng/helm-charts.git'
+    - 'https://git.edusuc.net/WEBFORX/helm-charts.git'
+  
+  destinations:
+    - namespace: 'connect-dev'
+      server: https://kubernetes.default.svc
+    - namespace: 'connect-staging'
+      server: https://kubernetes.default.svc
+    - namespace: 'connect-prod'
+      server: https://kubernetes.default.svc
+    - namespace: 'connect-*'
+      server: https://kubernetes.default.svc
+  
+  clusterResourceWhitelist:
+    - group: ''
+      kind: Namespace
+  
+  namespaceResourceWhitelist:
+    - group: '*'
+      kind: '*'
+  
+  syncWindows:
+    - kind: allow
+      schedule: '0 9-17 * * 1-5'
+      duration: 8h
+      applications:
+        - '*'
+      namespaces:
+        - connect-prod
+  
+  roles:
+    - name: admin
+      description: Admin privileges
+      policies:
+        - p, proj:connect-application:admin, applications, *, connect-application/*, allow
+      groups:
+        - team-falcon
+        - platform-team
+    
+    - name: developer
+      description: Developer access
+      policies:
+        - p, proj:connect-application:developer, applications, get, connect-application/*, allow
+        - p, proj:connect-application:developer, applications, sync, connect-application/*, allow
+        - p, proj:connect-application:developer, applications, update, connect-application/*, allow
+      groups:
+        - team-falcon
+        - developers
+    
+    - name: readonly
+      description: Read-only access
+      policies:
+        - p, proj:connect-application:readonly, applications, get, connect-application/*, allow
+      groups:
+        - viewers

@@ -1,0 +1,20 @@
+# Secrets
+*.key
+*.pem
+.credentials
+*-secret.yaml.bak
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+
+# Logs
+*.log
+
+# Temp
+tmp/
+*.tmp

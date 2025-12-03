@@ -1,0 +1,81 @@
+global:
+  domain: argocd.example.com
+
+configs:
+  params:
+    server.insecure: false
+  
+  repositories:
+    gitlab-helm-charts:
+      url: https://gitlab.com/connect2465239/plateng/helm-charts.git
+      type: git
+      name: helm-charts
+      sshPrivateKeySecret:
+        name: gitlab-repo-creds
+        key: sshPrivateKey
+
+  rbac:
+    create: true
+    policy.default: role:readonly
+    policy.csv: |
+      p, role:admin, applications, *, */*, allow
+      p, role:admin, clusters, *, *, allow
+      p, role:admin, repositories, *, *, allow
+      p, role:admin, projects, *, *, allow
+      p, role:admin, accounts, *, *, allow
+      p, role:admin, logs, get, *, allow
+      p, role:admin, exec, create, */*, allow
+      
+      p, role:developer, applications, get, */*, allow
+      p, role:developer, applications, create, */*, allow
+      p, role:developer, applications, update, */*, allow
+      p, role:developer, applications, sync, */*, allow
+      p, role:developer, applications, delete, */*, allow
+      p, role:developer, logs, get, *, allow
+      
+      p, role:devops, applications, *, */*, allow
+      p, role:devops, repositories, *, *, allow
+      p, role:devops, logs, get, *, allow
+      p, role:devops, exec, create, */*, allow
+      
+      p, role:readonly, applications, get, */*, allow
+      p, role:readonly, logs, get, *, allow
+      
+      p, role:cicd, applications, get, */*, allow
+      p, role:cicd, applications, sync, */*, allow
+      
+      g, platform-team, role:admin
+      g, platform-eng, role:devops
+      g, team-falcon, role:developer
+      g, devops-team, role:devops
+      g, developers, role:developer
+      g, viewers, role:readonly
+      g, ci-cd-bot, role:cicd
+      g, automation, role:cicd
+    
+    scopes: '[groups, email]'
+  
+  accounts:
+    cicd-bot:
+      apiKey: true
+      enabled: true
+    automation:
+      apiKey: true
+      enabled: true
+
+server:
+  replicas: 1
+  service:
+    type: ClusterIP
+
+repoServer:
+  replicas: 1
+
+controller:
+  replicas: 1
+
+redis:
+  enabled: true
+
+dex:
+  enabled: true

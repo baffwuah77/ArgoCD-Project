@@ -1,0 +1,6 @@
+global:
+  domain: argocd-dev.local
+
+server:
+  service:
+    type: LoadBalancer

@@ -1,0 +1,45 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: connect-application
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  description: Connect application stack
+  
+  sourceRepos:
+    - 'https://git.edusuc.net/WEBFORX/ArgoCD-gitops.git'
+    - 'git@gitlab.com:connect2465239/plateng/helm-charts.git'
+    - 'https://charts.bitnami.com/bitnami'
+  
+  destinations:
+    - namespace: 'connect-*'
+      server: https://kubernetes.default.svc
+  
+  clusterResourceWhitelist:
+    - group: ''
+      kind: Namespace
+  
+  namespaceResourceWhitelist:
+    - group: 'apps'
+      kind: Deployment
+    - group: 'apps'
+      kind: StatefulSet
+    - group: ''
+      kind: Service
+    - group: ''
+      kind: ConfigMap
+    - group: ''
+      kind: Secret
+    - group: 'networking.k8s.io'
+      kind: Ingress
+    - group: 'autoscaling'
+      kind: HorizontalPodAutoscaler
+    - group: 'batch'
+      kind: Job
+    - group: 'batch'
+      kind: CronJob
+  
+  orphanedResources:
+    warn: true

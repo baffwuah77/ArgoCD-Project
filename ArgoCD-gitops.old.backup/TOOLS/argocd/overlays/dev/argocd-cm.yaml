@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cm
+  namespace: argocd
+data:
+  url: https://argocd-dev.edusuc.net
+  application.instanceLabelKey: argocd.argoproj.io/instance
+  repositories: |
+    - url: git@gitlab.com:connect2465239/plateng/helm-charts.git
+      name: helm-charts
+      type: git
+      sshPrivateKeySecret:
+        name: gitlab-repo-credentials
+        key: sshPrivateKey
+  repository.credentials: |
+    - url: git@gitlab.com:connect2465239
+      sshPrivateKeySecret:
+        name: gitlab-repo-credentials
+        key: sshPrivateKey
+  kustomize.buildOptions: --enable-helm
+  timeout.reconciliation: 180s
